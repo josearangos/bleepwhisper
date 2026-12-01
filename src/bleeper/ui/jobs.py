@@ -45,6 +45,9 @@ class Job:
     output_file: str | None = None  # relative to the data dir
     report_file: str | None = None  # relative to the data dir
     notes: tuple[str, ...] = ()
+    detection: str | None = None  # core mode; None means "resolve from the word list"
+    has_words: bool = True
+    detection_summary: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = dataclasses.asdict(self)
@@ -58,7 +61,8 @@ class Job:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Job:
         fields = {f.name for f in dataclasses.fields(cls)}
-        values = {k: data[k] for k in fields if k != "notes"}
+        defaults = {"detection": "custom", "has_words": True, "detection_summary": None}
+        values = {k: data[k] if k in data else defaults[k] for k in fields if k != "notes"}
         values["notes"] = tuple(data.get("notes", ()))
         return cls(**values | {"status": JobStatus(data["status"])})
 
@@ -177,7 +181,14 @@ class JobStore:
         report_file: str,
         masked_count: int,
         notes: tuple[str, ...] = (),
+        detection: str | None = None,
+        detection_summary: str | None = None,
     ) -> None:
+        extra: dict[str, Any] = {}
+        if detection is not None:
+            extra["detection"] = detection
+        if detection_summary is not None:
+            extra["detection_summary"] = detection_summary
         self._update(
             job_id,
             status=JobStatus.DONE,
@@ -187,6 +198,7 @@ class JobStore:
             report_file=report_file,
             masked_count=masked_count,
             notes=tuple(notes),
+            **extra,
         )
 
     def fail(self, job_id: str, message: str) -> None:

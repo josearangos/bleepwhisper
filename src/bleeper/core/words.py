@@ -13,9 +13,10 @@ from bleeper.core.matching import normalize
 class ForbiddenEntry:
     original: str
     tokens: tuple[str, ...]
+    source: str = "custom"
 
 
-def parse_words(text: str) -> list[ForbiddenEntry]:
+def parse_words(text: str, *, source: str = "custom") -> list[ForbiddenEntry]:
     """One entry per line; skip blanks, `#` comments, empty normalizations and duplicates."""
     entries: list[ForbiddenEntry] = []
     seen: set[tuple[str, ...]] = set()
@@ -26,11 +27,11 @@ def parse_words(text: str) -> list[ForbiddenEntry]:
         tokens = tuple(normalize(original))
         if tokens and tokens not in seen:
             seen.add(tokens)
-            entries.append(ForbiddenEntry(original, tokens))
+            entries.append(ForbiddenEntry(original, tokens, source))
     return entries
 
 
-def load_words(path: Path) -> list[ForbiddenEntry]:
+def load_words(path: Path, *, allow_empty: bool = False) -> list[ForbiddenEntry]:
     try:
         text = Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -47,7 +48,7 @@ def load_words(path: Path) -> list[ForbiddenEntry]:
             f"cannot read words file '{path}' ({exc.strerror}). Check that it is a readable file."
         ) from None
     entries = parse_words(text)
-    if not entries:
+    if not entries and not allow_empty:
         raise InvalidInputError(
             f"no forbidden words found in {path}. Add one word or phrase per line."
         )

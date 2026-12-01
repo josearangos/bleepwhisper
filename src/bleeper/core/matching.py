@@ -37,7 +37,7 @@ def find_matches(
             indices = list(dict.fromkeys(index for _, index in tokens[i : i + size]))
             text = " ".join(words[index].text.strip() for index in indices)
             first, last = words[indices[0]], words[indices[-1]]
-            found.append((i, size, Match(text, first.start, last.end)))
+            found.append((i, size, Match(text, first.start, last.end, entry.source)))
     found.sort(key=lambda item: (item[0], item[1]))
     # A match lying entirely inside a longer one ("puta" in "hijo de puta") adds nothing.
     return [

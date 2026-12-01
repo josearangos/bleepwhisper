@@ -140,7 +140,18 @@ def test_words_file_without_entries(
 ) -> None:
     empty = words_file(["", "# nothing", "   "], name="empty.txt")
     code, message = run_error(
-        [base["input"], "--words", str(empty), "--preset", "beep", "-o", base["output"]], capsys
+        [
+            base["input"],
+            "--words",
+            str(empty),
+            "--detect",
+            "custom",
+            "--preset",
+            "beep",
+            "-o",
+            base["output"],
+        ],
+        capsys,
     )
     assert code == 1 and "no forbidden words found" in message and "empty.txt" in message
 
@@ -287,6 +298,8 @@ def test_zero_padding_masks_exact_word(
                 base["input"],
                 "--words",
                 base["words"],
+                "--detect",
+                "custom",
                 "--preset",
                 "beep",
                 "-o",
@@ -371,6 +384,8 @@ def test_help_documents_options_defaults_and_exit_codes(
     text = " ".join(capsys.readouterr().out.split())
     for option in (
         "--words",
+        "--detect",
+        "--list-builtin",
         "--mask",
         "--preset",
         "--output",
@@ -467,3 +482,92 @@ def test_style_argument_errors_exit_1(
     tmp_path: Path,
 ) -> None:
     assert _song_cli(args, song_file, words_file(["heck"]), tmp_path, use_fake) == 1
+
+
+def test_no_words_masks_builtin(
+    make_tone: Callable[..., Path],
+    use_fake: Callable[..., list[str]],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    use_fake([TranscribedWord(" mierda", 2.0, 2.5)])
+    out = tmp_path / "out.wav"
+    assert cli.main([str(make_tone()), "--preset", "beep", "-o", str(out)]) == 0
+    captured = capsys.readouterr().out
+    assert "Masked 1 span" in captured
+    assert "Detection: auto (built-in es) · 1 built-in" in captured
+    assert json.loads(out.with_suffix(".json").read_text())[0]["source"] == "builtin"
+
+
+def test_combined_run_prints_counts_and_sources(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    use_fake: Callable[..., list[str]],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    use_fake([TranscribedWord(" mierda", 0.5, 0.8), TranscribedWord(" heck", 2.0, 2.5)])
+    out = tmp_path / "out.wav"
+    args = [str(make_tone()), "--words", str(words_file(["heck"])), "--preset", "beep"]
+    assert cli.main([*args, "-o", str(out)]) == 0
+    assert (
+        "Detection: combined (built-in es + your list) · 1 built-in, 1 custom"
+        in capsys.readouterr().out
+    )
+    report = json.loads(out.with_suffix(".json").read_text())
+    assert [e["source"] for e in report] == ["builtin", "custom"]
+
+
+def test_combined_with_empty_list_exits_0(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    use_fake: Callable[..., list[str]],
+    tmp_path: Path,
+) -> None:
+    use_fake(HECK)
+    empty = words_file(["# only a comment"], name="empty.txt")
+    args = [str(make_tone()), "--words", str(empty), "--preset", "beep"]
+    assert cli.main([*args, "-o", str(tmp_path / "o.wav")]) == 0
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (["--detect", "custom"], "custom detection needs a word list"),
+        (["--detect", "nope"], "invalid choice"),
+    ],
+)
+def test_detect_errors_without_words(
+    make_tone: Callable[..., Path],
+    use_fake: Callable[..., list[str]],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    extra: list[str],
+    message: str,
+) -> None:
+    use_fake(HECK)
+    args = [str(make_tone()), "--preset", "beep", "-o", str(tmp_path / "o.wav"), *extra]
+    assert cli.main(args) == 1
+    assert message in capsys.readouterr().err
+
+
+def test_detect_auto_with_words_is_rejected(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    use_fake: Callable[..., list[str]],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    use_fake(HECK)
+    args = [str(make_tone()), "--words", str(words_file(["heck"])), "--detect", "auto"]
+    assert cli.main([*args, "--preset", "beep", "-o", str(tmp_path / "o.wav")]) == 1
+    assert "--words has no effect with --detect auto" in capsys.readouterr().err
+
+
+def test_list_builtin(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["--list-builtin"]) == 0
+    assert "# --- es ---" in capsys.readouterr().out
+    assert cli.main([]) == 1
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    assert "--list-builtin" in capsys.readouterr().out

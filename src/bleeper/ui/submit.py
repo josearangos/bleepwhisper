@@ -29,6 +29,12 @@ MASKS: dict[str, str] = {
     "Song: dip": "dip",
 }
 
+DETECTIONS: dict[str, str | None] = {
+    "Automatic": None,
+    "Built-in only": "auto",
+    "My list only": "custom",
+}
+
 MAX_UPLOAD_MB = settings.max_upload_mb()
 MAX_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 MAX_SECONDS = 1800.0
@@ -44,16 +50,19 @@ def create_job(
     language: str,
     preset: str,
     custom_mask: str | Path | None,
+    detection: str = "Automatic",
 ) -> Job:
     """Validate, copy the inputs into a new job directory and add a queued job to the store."""
-    validate_submission(audio, words, custom_mask)
-    audio, words = Path(str(audio)), Path(str(words))
+    validate_submission(audio, words, custom_mask, detection)
+    audio = Path(str(audio))
+    words = Path(str(words)) if words is not None else None
     job_id = uuid.uuid4().hex[:12]
     job_dir = store.job_dir(job_id)
     try:
         job_dir.mkdir(parents=True)
         shutil.copyfile(audio, job_dir / f"input{audio.suffix.lower()}")
-        shutil.copyfile(words, job_dir / "words.txt")
+        if words is not None:
+            shutil.copyfile(words, job_dir / "words.txt")
         if custom_mask is not None:
             custom_mask = Path(custom_mask)
             shutil.copyfile(custom_mask, job_dir / f"mask{custom_mask.suffix.lower()}")
@@ -69,6 +78,8 @@ def create_job(
         status=JobStatus.QUEUED,
         progress=0,
         created_at=now(),
+        detection=DETECTIONS[detection],
+        has_words=words is not None,
     )
     store.add(job)
     return job
@@ -80,7 +91,10 @@ def _named(exc: InvalidInputError, path: Path) -> InvalidInputError:
 
 
 def validate_submission(
-    audio: str | Path | None, words: str | Path | None, custom_mask: str | Path | None
+    audio: str | Path | None,
+    words: str | Path | None,
+    custom_mask: str | Path | None,
+    detection: str = "Automatic",
 ) -> int:
     """Check the form in order; raise the first problem. Returns the forbidden-entry count."""
     if audio is None:
@@ -109,15 +123,23 @@ def validate_submission(
             f"'{name}' is {minutes}:{seconds:02d} long; the limit is 30:00. "
             "Split the file and try again."
         )
+    mode = DETECTIONS[detection]
+    count = 0
     if words is None:
-        raise InvalidInputError(
-            "Please upload a forbidden words file (.txt, one word or phrase per line)."
-        )
-    words = Path(words)
-    try:
-        count = len(load_words(words))
-    except InvalidInputError as exc:
-        raise _named(exc, words) from None
+        if mode == "custom":
+            raise InvalidInputError(
+                '"My list only" needs a word list: upload one or choose Automatic.'
+            )
+    else:
+        if mode == "auto":
+            raise InvalidInputError(
+                '"Built-in only" does not use your word list: remove it or choose Automatic.'
+            )
+        words = Path(words)
+        try:
+            count = len(load_words(words, allow_empty=mode != "custom"))
+        except InvalidInputError as exc:
+            raise _named(exc, words) from None
     if custom_mask is not None:
         custom_mask = Path(custom_mask)
         try:

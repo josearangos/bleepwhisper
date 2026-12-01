@@ -70,3 +70,15 @@ def test_partially_overlapping_matches_are_kept() -> None:
         Match("shut up", 0.0, 0.6),
         Match("up now", 0.4, 0.9),
     ]
+
+
+def test_match_carries_entry_source() -> None:
+    transcript = words((" mierda", 0.0, 0.5))
+    assert find_matches(transcript, parse_words("mierda", source="builtin"))[0].source == "builtin"
+
+
+def test_longest_match_wins_across_sources() -> None:
+    transcript = words((" hijo", 0.0, 0.2), (" de", 0.2, 0.3), (" puta", 0.3, 0.6))
+    entries = parse_words("hijo de puta", source="builtin") + parse_words("puta")
+    found = find_matches(transcript, entries)
+    assert len(found) == 1 and found[0].source == "builtin"

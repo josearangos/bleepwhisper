@@ -2,10 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Bleeper UI jobs store (jobs.json)",
   "type": "object",
-  "required": ["version", "jobs"],
+  "required": [
+    "version",
+    "jobs"
+  ],
   "additionalProperties": false,
   "properties": {
-    "version": { "const": 1 },
+    "version": {
+      "const": 1
+    },
     "jobs": {
       "type": "array",
       "description": "Newest first.",
@@ -13,29 +18,133 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "filename", "language", "language_code", "mask", "status", "progress",
-          "created_at", "finished_at", "error", "masked_count", "output_file", "report_file"
+          "id",
+          "filename",
+          "language",
+          "language_code",
+          "mask",
+          "status",
+          "progress",
+          "created_at",
+          "finished_at",
+          "error",
+          "masked_count",
+          "output_file",
+          "report_file",
+          "detection",
+          "has_words",
+          "detection_summary"
         ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
-          "filename": { "type": "string", "minLength": 1 },
-          "language": {
-            "enum": ["Auto", "Spanish", "English", "Portuguese", "French", "German", "Italian"]
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$"
           },
-          "language_code": { "enum": [null, "es", "en", "pt", "fr", "de", "it"] },
-          "mask": { "type": "string", "pattern": "^(beep|tone|noise|vocal-dropout|reverse|dip|custom: .+)$" },
-          "status": { "enum": ["queued", "running", "done", "failed"] },
-          "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
-          "created_at": { "type": "string", "format": "date-time" },
-          "finished_at": { "type": ["string", "null"], "format": "date-time" },
-          "error": { "type": ["string", "null"] },
-          "masked_count": { "type": ["integer", "null"], "minimum": 0 },
-          "output_file": { "type": ["string", "null"], "description": "Relative to the data dir." },
-          "report_file": { "type": ["string", "null"], "description": "Relative to the data dir." },
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "enum": [
+              "Auto",
+              "Spanish",
+              "English",
+              "Portuguese",
+              "French",
+              "German",
+              "Italian"
+            ]
+          },
+          "language_code": {
+            "enum": [
+              null,
+              "es",
+              "en",
+              "pt",
+              "fr",
+              "de",
+              "it"
+            ]
+          },
+          "mask": {
+            "type": "string",
+            "pattern": "^(beep|tone|noise|vocal-dropout|reverse|dip|custom: .+)$"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "masked_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "output_file": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Relative to the data dir."
+          },
+          "report_file": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Relative to the data dir."
+          },
           "notes": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "description": "Optional; written only when non-empty (song-style fallback notes)."
+          },
+          "detection": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Detection mode (feature 006): null = resolve from the word list, else auto/combined/custom. Older files without it load as custom."
+          },
+          "has_words": {
+            "type": "boolean",
+            "description": "Whether a word list was uploaded (feature 006); older files default to true."
+          },
+          "detection_summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Detection line shown for finished jobs (feature 006)."
           }
         }
       }

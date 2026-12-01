@@ -12,7 +12,7 @@ import pytest
 from bleeper.core.models import TranscribedWord
 from bleeper.ui import app
 from bleeper.ui.jobs import JobStatus, JobStore
-from bleeper.ui.submit import MASKS, create_job
+from bleeper.ui.submit import MASKS, create_job, validate_submission
 
 DAMN = [TranscribedWord(" damn", 2.0, 2.5)]
 
@@ -40,10 +40,13 @@ def test_build_app_and_happy_flow(
         words_file(["damn", "heck"]),
         "Classic beep",
         None,
+        detection="Automatic",
     )
 
     assert status.startswith("✅ Job ")
-    assert "talk.wav (2 forbidden words, mask: beep)" in status
+    assert (
+        "talk.wav (detection: Automatic, mask: beep). 2 forbidden words from your list." in status
+    )
     job_id = store.list()[0].id
     assert [row[0] for row in table] == [job_id]
     wait_for(lambda: store.get(job_id).status == JobStatus.DONE)  # type: ignore[union-attr]
@@ -82,18 +85,55 @@ def test_submit_deletes_uploads(
 ) -> None:
     worker = make_worker(fake_transcriber(DAMN))
     audio, words = make_tone("a.wav"), words_file(["damn"])
-    _, _, *uploads = app.submit_handler(store, worker, audio, "Auto", words, "Classic beep", None)
+    _, _, *uploads = app.submit_handler(
+        store, worker, audio, "Auto", words, "Classic beep", None, detection="Automatic"
+    )
     assert uploads == [None, None, None]
     assert not audio.exists()
     assert not words.exists()
 
     audio, empty = make_tone("b.wav"), words_file(["# only a comment"], name="empty.txt")
     count = len(store.list())
-    status, *_ = app.submit_handler(store, worker, audio, "Auto", empty, "Classic beep", None)
+    status, *_ = app.submit_handler(
+        store, worker, audio, "Auto", empty, "Classic beep", None, detection="My list only"
+    )
     assert status.startswith("❌ ")
     assert audio.exists()
     assert empty.exists()
     assert len(store.list()) == count
+
+    status, *_ = app.submit_handler(
+        store, worker, audio, "Auto", empty, "Classic beep", None, detection="Automatic"
+    )
+    assert status.startswith("✅ ")
+    assert not audio.exists()
+    assert len(store.list()) == count + 1
+
+
+def test_submit_without_word_list_creates_job(
+    store: JobStore,
+    make_worker: Callable,
+    fake_transcriber: type,
+    make_tone: Callable[..., Path],
+) -> None:
+    worker = make_worker(fake_transcriber(DAMN))
+    status, *_ = app.submit_handler(
+        store, worker, make_tone("n.wav"), "Auto", None, "Classic beep", None, detection="Automatic"
+    )
+    assert status.startswith("✅ Job ") and "from your list" not in status
+    assert len(store.list()) == 1
+
+
+def test_build_app_writes_builtin_list_accepted_as_custom(
+    store: JobStore,
+    make_worker: Callable,
+    fake_transcriber: type,
+    make_tone: Callable[..., Path],
+) -> None:
+    app.build_app(store, make_worker(fake_transcriber(DAMN)))
+    builtin = store.data_dir / "builtin-words.txt"
+    assert "# --- es ---" in builtin.read_text(encoding="utf-8")
+    assert validate_submission(make_tone("v.wav"), builtin, None, "My list only") > 100
 
 
 def test_select_uses_row_id_not_position(

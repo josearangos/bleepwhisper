@@ -7,7 +7,7 @@ import queue
 import threading
 from pathlib import Path
 
-from bleeper.core import SONG_STYLES, BleeperError, Transcriber, process_audio
+from bleeper.core import SONG_STYLES, BleeperError, Transcriber, describe_detection, process_audio
 from bleeper.core.transcribe import WhisperTranscriber
 from bleeper.ui.jobs import Job, JobStore, remove_inputs
 from bleeper.ui.submit import MODEL, PADDING_MS
@@ -56,8 +56,9 @@ class JobWorker:
         try:
             result = process_audio(
                 job_dir / f"input{Path(job.filename).suffix.lower()}",
-                job_dir / "words.txt",
+                job_dir / "words.txt" if job.has_words else None,
                 output,
+                detection=job.detection,
                 mask_path=job_dir / f"mask{Path(job.mask).suffix.lower()}" if custom else None,
                 preset=None if custom or job.mask in SONG_STYLES else job.mask,
                 style=job.mask if job.mask in SONG_STYLES else None,
@@ -73,6 +74,8 @@ class JobWorker:
                 self._relative(result.report_path),
                 len(result.report),
                 result.notes,
+                detection=result.detection,
+                detection_summary=describe_detection(result),
             )
         except BleeperError as exc:
             self.store.fail(job.id, str(exc))

@@ -33,7 +33,12 @@ def test_masks_only_the_padded_word(
     src = make_tone()
     out = tmp_path / "out.wav"
     result = process_audio(
-        src, words_file(["heck"]), out, preset="beep", transcriber=fake_transcriber(HECK)
+        src,
+        words_file(["heck"]),
+        out,
+        detection="custom",
+        preset="beep",
+        transcriber=fake_transcriber(HECK),
     )
     original, _ = read(src)
     masked, sr = read(out)
@@ -480,3 +485,142 @@ def test_style_with_mask_path_rejected(
             style="dip",
             transcriber=fake_transcriber(HECK),
         )
+
+
+MIERDA = [
+    TranscribedWord(" mierda", 0.5, 0.8),
+    TranscribedWord(" hola", 1.0, 1.4),
+    TranscribedWord(" hijueputa", 2.0, 2.6),
+]
+
+
+def test_auto_mode_masks_builtin_words_without_list(
+    make_tone: Callable[..., Path], fake_transcriber: type, tmp_path: Path
+) -> None:
+    for language in (None, "en", "fr"):
+        out = tmp_path / f"out-{language}.wav"
+        result = process_audio(
+            make_tone(),
+            None,
+            out,
+            preset="beep",
+            language=language,
+            transcriber=fake_transcriber(MIERDA),
+        )
+        assert [e.word for e in result.report] == ["mierda", "hijueputa"]
+        assert all(e.source == "builtin" for e in result.report)
+        assert result.detection == "auto" and result.lexicon_languages == ("es",)
+
+
+def test_auto_mode_without_matches_keeps_audio(
+    make_tone: Callable[..., Path], fake_transcriber: type, tmp_path: Path
+) -> None:
+    src, out = make_tone(), tmp_path / "out.wav"
+    result = process_audio(
+        src,
+        None,
+        out,
+        preset="beep",
+        transcriber=fake_transcriber([TranscribedWord(" hola", 1, 2)]),
+    )
+    assert result.report == []
+    np.testing.assert_array_equal(read(src)[0], read(out)[0])
+
+
+@pytest.mark.parametrize(
+    ("detection", "with_words", "message"),
+    [
+        ("custom", False, "custom detection needs a word list"),
+        ("auto", True, "--words has no effect with --detect auto"),
+        ("nope", False, "unknown detection mode 'nope'"),
+    ],
+)
+def test_detection_validation_before_transcription(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    fake_transcriber: type,
+    tmp_path: Path,
+    detection: str,
+    with_words: bool,
+    message: str,
+) -> None:
+    fake = fake_transcriber(HECK)
+    words = words_file(["heck"]) if with_words else None
+    with pytest.raises(InvalidInputError, match=message):
+        process_audio(
+            make_tone(),
+            words,
+            tmp_path / "o.wav",
+            detection=detection,
+            preset="beep",
+            transcriber=fake,
+        )
+    assert fake.calls == []
+
+
+def test_combined_is_default_with_list(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    fake_transcriber: type,
+    tmp_path: Path,
+) -> None:
+    words = [TranscribedWord(" mierda", 0.5, 0.8), TranscribedWord(" acme", 2.0, 2.5)]
+    result = process_audio(
+        make_tone(),
+        words_file(["acme"]),
+        tmp_path / "o.wav",
+        preset="beep",
+        transcriber=fake_transcriber(words),
+    )
+    assert result.detection == "combined"
+    assert [(e.word, e.source) for e in result.report] == [
+        ("mierda", "builtin"),
+        ("acme", "custom"),
+    ]
+
+    result = process_audio(
+        make_tone(),
+        words_file(["mierda"]),
+        tmp_path / "o2.wav",
+        preset="beep",
+        transcriber=fake_transcriber(words),
+    )
+    assert [(e.word, e.source) for e in result.report] == [("mierda", "custom")]
+
+
+def test_combined_with_comment_only_list(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    fake_transcriber: type,
+    tmp_path: Path,
+) -> None:
+    result = process_audio(
+        make_tone(),
+        words_file(["# nothing"]),
+        tmp_path / "o.wav",
+        preset="beep",
+        transcriber=fake_transcriber(MIERDA),
+    )
+    assert [e.word for e in result.report] == ["mierda", "hijueputa"]
+
+
+def test_custom_mode_ignores_builtin_and_has_no_source(
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    fake_transcriber: type,
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "o.wav"
+    words = [TranscribedWord(" mierda", 0.5, 0.8), TranscribedWord(" heck", 2.0, 2.5)]
+    result = process_audio(
+        make_tone(),
+        words_file(["heck"]),
+        out,
+        detection="custom",
+        preset="beep",
+        transcriber=fake_transcriber(words),
+    )
+    assert result.lexicon_languages == ()
+    assert json.loads(out.with_suffix(".json").read_text()) == [
+        {"word": "heck", "start": 1.92, "end": 2.58}
+    ]

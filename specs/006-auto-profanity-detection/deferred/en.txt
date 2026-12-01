@@ -1,0 +1,358 @@
+# Bleeper built-in lexicon: English.
+# DEFERRED DRAFT (not shipped in feature 006, which is Spanish-only; decision 2026-11-30). Kept for a
+# later feature. Same format as a custom word list: one word or phrase per line,
+# `#` lines are ignored. Matching ignores case, accents and punctuation (apostrophes too, so
+# "fuckin'" is written "fuckin") and only counts whole words, so variants are listed explicitly.
+#
+# Inclusion rule (spec FR-016): strong profanity, sexual vulgarity, explicit sexual terms,
+# illegal-drug references and widely recognized slurs whose MOST COMMON everyday meaning is the
+# vulgar / sexual / drug one. Mild words (damn, hell, darn, heck, crap) and words with a frequent
+# innocent meaning (cock, pussy, balls, coke, weed, pot) are NOT active; they are kept commented
+# out in the REVIEW section at the end. Remove the leading "# " to enable one.
+# No entry may also be a common innocent Spanish word (both lexicons are always used together).
+#
+# Sources: en.wikipedia.org/wiki/Profanity_in_English (and linked articles); LDNOOBW "en" list;
+# broadcast-standards radio-edit conventions.
+
+# --- Fuck -------------------------------------------------------------------------------------
+fuck
+fucks
+fucked
+fucker
+fuckers
+fucking
+fuckin
+fuckface
+fuckhead
+fuckup
+fuckups
+fuck off
+fuck you
+fuck it
+fuck that
+fuck this
+fuckboy
+fuckboys
+fuckery
+fuckwit
+fucktard
+motherfucker
+motherfuckers
+motherfucking
+motherfuckin
+mother fucker
+mother fuckers
+mothafucka
+mothafuckas
+muthafucka
+muthafuckas
+mofo
+mofos
+clusterfuck
+what the fuck
+wtf
+stfu
+gtfo
+
+# --- Shit -------------------------------------------------------------------------------------
+shit
+shits
+shitty
+shitter
+shitting
+shitted
+shithead
+shitheads
+shithole
+shitholes
+shitshow
+shitload
+shitstorm
+shitface
+shitfaced
+bullshit
+bullshitting
+bullshitter
+horseshit
+dipshit
+dipshits
+apeshit
+batshit
+chickenshit
+holy shit
+
+# --- Ass / bitch / bastard family --------------------------------------------------------------
+ass
+asses
+asshole
+assholes
+asshat
+asswipe
+asskisser
+jackass
+jackasses
+dumbass
+dumbasses
+badass
+smartass
+kiss my ass
+bitch
+bitches
+bitchy
+bitching
+bitchass
+son of a bitch
+sons of bitches
+sonofabitch
+biatch
+dick
+dicks
+dickhead
+dickheads
+dickface
+dickwad
+dickhole
+cunt
+cunts
+twat
+twats
+wanker
+wankers
+wank
+wanking
+tosser
+bollocks
+piss
+pisses
+pissing
+piss off
+pissed off
+goddamn
+goddamned
+goddammit
+
+# --- Explicit sexual terms ---------------------------------------------------------------------
+porn
+porno
+pornography
+pornographic
+pornhub
+blowjob
+blowjobs
+blow job
+handjob
+handjobs
+hand job
+rimjob
+jerk off
+jerking off
+jerked off
+jack off
+jacking off
+masturbate
+masturbates
+masturbating
+masturbation
+orgasm
+orgasms
+orgy
+orgies
+cum
+cums
+cumming
+cumshot
+jizz
+dildo
+dildos
+anal sex
+oral sex
+threesome
+gangbang
+horny
+cocksucker
+cocksuckers
+cocksucking
+titties
+tits
+titty
+titfuck
+deepthroat
+creampie
+milf
+milfs
+thot
+thots
+slut
+sluts
+slutty
+whore
+whores
+whorehouse
+skank
+skanks
+hooker
+hookers
+pimp
+pimps
+nutsack
+ballsack
+boner
+boners
+pussy ass
+
+# --- Illegal drugs -----------------------------------------------------------------------------
+cocaine
+heroin
+meth
+methamphetamine
+crystal meth
+fentanyl
+ketamine
+lsd
+mdma
+ecstasy pills
+marijuana
+marihuana
+joint of weed
+bong
+bongs
+stoned
+stoner
+stoners
+junkie
+junkies
+crackhead
+crackheads
+cokehead
+cokeheads
+methhead
+drug dealer
+drug dealers
+dope dealer
+dopefiend
+xanax
+percocet
+percocets
+percs
+oxycodone
+oxycontin
+codeine
+molly pills
+shrooms
+snort coke
+snorting coke
+sniff coke
+smoke weed
+smoking weed
+high on weed
+
+# --- Slurs (racial, homophobic, transphobic, ableist, xenophobic) -----------------------------
+nigger
+niggers
+nigga
+niggas
+niggaz
+sand nigger
+faggot
+faggots
+fag
+fags
+dyke
+dykes
+tranny
+trannies
+shemale
+retard
+retards
+retarded
+spic
+spics
+wetback
+wetbacks
+beaner
+beaners
+chink
+chinks
+gook
+gooks
+kike
+kikes
+paki
+pakis
+towelhead
+towelheads
+raghead
+ragheads
+white trash
+
+# --- REVIEW: considered but NOT active (mild, or frequent innocent meaning) ---------------------
+# Remove the leading "# " to enable an entry.
+# damn            # mild
+# dammit          # mild
+# hell            # mild; religious
+# crap            # mild
+# crappy
+# darn            # mild
+# heck            # mild
+# bastard         # moderate; also "illegitimate child"
+# bastards
+# cock            # rooster
+# cocks
+# pussy           # cat
+# balls           # sports
+# prick           # to prick
+# pricks
+# boobs           # mild
+# boob
+# butt            # mild
+# hoe             # garden tool
+# hoes
+# screw           # hardware; "screw you" is mild
+# bang            # sound
+# nuts            # food
+# knob            # door knob
+# bugger          # UK mild
+# douche          # hygiene product
+# douchebag       # mild
+# jerk            # mild
+# suck            # common verb
+# sucks
+# pissed          # UK: drunk; US: angry (mild)
+# sex             # neutral
+# sexy            # mild
+# penis           # anatomical
+# vagina          # anatomical
+# condom          # health context
+# nipple          # anatomical
+# coke            # Coca-Cola
+# weed            # garden weed
+# pot             # cooking pot
+# grass           # lawn
+# dope            # slang "cool"
+# crack           # common noun / verb
+# ice             # frozen water
+# molly           # first name
+# ecstasy         # emotion
+# acid            # chemistry
+# speed           # velocity
+# smack           # hit
+# high            # common adjective
+# trip            # journey
+# blow            # common verb
+# snow            # weather
+# pills           # medicine
+# pill
+# xtc
+# 420
+# homo            # also a Spanish/Greek prefix
+# queer           # reclaimed / academic usage
+# coon            # raccoon
+# coons
+# gay             # neutral / identity
+# lesbian         # neutral / identity
+# negro           # SPANISH: the color black
+# negros
+# con             # SPANISH: "with"
+# lean            # common verb (also "purple drank")
+# blunt           # common adjective
+# cannabis        # medical / legal usage

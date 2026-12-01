@@ -18,6 +18,7 @@ def to_report(
     *,
     style: str | None = None,
     requested_style: str | None = None,
+    with_source: bool = False,
 ) -> list[ReportEntry]:
     return [
         ReportEntry(
@@ -26,9 +27,14 @@ def to_report(
             round(span.end / sample_rate, 3),
             style,
             requested_style,
+            _source_label(span) if with_source else None,
         )
         for span in sorted(spans, key=lambda s: s.start)
     ]
+
+
+def _source_label(span: Span) -> str:
+    return "both" if len(span.sources) > 1 else next(iter(span.sources))
 
 
 def write_report(path: Path, entries: Sequence[ReportEntry]) -> None:

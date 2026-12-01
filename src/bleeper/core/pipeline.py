@@ -10,6 +10,12 @@ import numpy as np
 
 from bleeper.core.audio_io import AudioData, load_audio, load_mask, write_wav
 from bleeper.core.errors import BleeperError, InvalidInputError, ProcessingError
+from bleeper.core.lexicon import (
+    LEXICON_LANGUAGES,
+    build_entries,
+    resolve_detection,
+    validate_detection,
+)
 from bleeper.core.masking import apply_masks, fit_to_length
 from bleeper.core.matching import find_matches
 from bleeper.core.models import ProcessResult, ProgressCallback, ReportEntry
@@ -23,9 +29,10 @@ from bleeper.core.words import load_words
 
 def process_audio(
     input_path: str | Path,
-    words_path: str | Path,
+    words_path: str | Path | None,
     output_path: str | Path,
     *,
+    detection: str | None = None,
     mask_path: str | Path | None = None,
     preset: str | None = None,
     style: str | None = None,
@@ -38,7 +45,8 @@ def process_audio(
     transcriber: Transcriber | None = None,
 ) -> ProcessResult:
     """Mask every forbidden word in `input_path`; write a WAV and a JSON report."""
-    input_path, words_path, output_path = Path(input_path), Path(words_path), Path(output_path)
+    input_path, output_path = Path(input_path), Path(output_path)
+    words_path = Path(words_path) if words_path is not None else None
     mask_path = Path(mask_path) if mask_path is not None else None
     report_path = Path(report_path) if report_path is not None else output_path.with_suffix(".json")
     _validate(
@@ -51,12 +59,19 @@ def process_audio(
         padding_ms,
         style,
         dip_db,
+        detection,
     )
     transcriber = transcriber if transcriber is not None else WhisperTranscriber(model)
     report_progress = _Progress(progress)
     try:
         report_progress("loading", 0.0)
-        entries = load_words(words_path)
+        mode = resolve_detection(detection, words_path is not None)
+        custom_words = (
+            load_words(words_path, allow_empty=(mode == "combined"))
+            if words_path is not None
+            else []
+        )
+        entries = build_entries(mode, custom_words)
         with tempfile.TemporaryDirectory(prefix="bleeper-") as tmp:
             audio, transcribe_path = load_audio(input_path, Path(tmp))
             custom = load_mask(mask_path, audio.sample_rate, Path(tmp)) if mask_path else None
@@ -73,12 +88,18 @@ def process_audio(
         if style is not None:
             applied, requested, notes = _resolve_style(style, dip_db, audio)
             samples = apply_styles(audio.samples, audio.sample_rate, spans, applied, dip_db)
-            report = to_report(spans, audio.sample_rate, style=applied, requested_style=requested)
+            report = to_report(
+                spans,
+                audio.sample_rate,
+                style=applied,
+                requested_style=requested,
+                with_source=(mode != "custom"),
+            )
         else:
             samples = apply_masks(
                 audio.samples, audio.sample_rate, spans, _mask_provider(custom, preset, audio)
             )
-            report = to_report(spans, audio.sample_rate)
+            report = to_report(spans, audio.sample_rate, with_source=(mode != "custom"))
         report_progress("writing", 0.95)
         masked = AudioData(samples, audio.sample_rate, audio.subtype)
         _write_outputs(output_path, report_path, masked, report)
@@ -89,7 +110,15 @@ def process_audio(
     except Exception as exc:
         raise ProcessingError(f"processing failed unexpectedly ({exc}).") from exc
     report_progress("done", 1.0)
-    return ProcessResult(output_path, report_path, report, transcription.language, notes)
+    return ProcessResult(
+        output_path,
+        report_path,
+        report,
+        transcription.language,
+        notes,
+        detection=mode,
+        lexicon_languages=LEXICON_LANGUAGES if mode != "custom" else (),
+    )
 
 
 class _CallbackError(Exception):
@@ -119,7 +148,7 @@ class _Progress:
 
 def _validate(
     input_path: Path,
-    words_path: Path,
+    words_path: Path | None,
     output_path: Path,
     report_path: Path,
     mask_path: Path | None,
@@ -127,8 +156,10 @@ def _validate(
     padding_ms: int,
     style: str | None = None,
     dip_db: float | None = None,
+    detection: str | None = None,
 ) -> None:
     """Reject invalid options before any decoding or transcription."""
+    validate_detection(detection, words_path is not None)
     if sum(option is not None for option in (mask_path, preset, style)) != 1:
         raise InvalidInputError("pass exactly one of --mask, --preset or --style.")
     if style is not None and style not in SONG_STYLES:

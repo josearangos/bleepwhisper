@@ -171,3 +171,25 @@ def test_notes_stored_and_backward_compatible(store: JobStore) -> None:
     legacy.load()
     old = legacy.get("aaaaaaaaaaaa")
     assert old is not None and old.notes == ()
+
+
+def test_old_jobs_json_loads_with_defaults(store: JobStore) -> None:
+    job = make_job("aaaaaaaaaaaa", JobStatus.DONE).to_dict()
+    for key in ("detection", "has_words", "detection_summary"):
+        del job[key]
+    store.data_dir.mkdir(parents=True, exist_ok=True)
+    store.jobs_file.write_text(json.dumps({"version": 1, "jobs": [job]}))
+    store.load()
+    loaded = store.get("aaaaaaaaaaaa")
+    assert loaded is not None
+    assert (loaded.detection, loaded.has_words, loaded.detection_summary) == ("custom", True, None)
+    assert store.notice is None
+
+
+def test_detection_fields_round_trip() -> None:
+    job = make_job("bbbbbbbbbbbb", JobStatus.DONE)
+    job = Job.from_dict(
+        job.to_dict() | {"detection": "auto", "has_words": False, "detection_summary": "s"}
+    )
+    assert Job.from_dict(job.to_dict()) == job
+    assert (job.detection, job.has_words, job.detection_summary) == ("auto", False, "s")

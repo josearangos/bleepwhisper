@@ -8,10 +8,13 @@ from typing import NoReturn
 
 from bleeper import settings
 from bleeper.core import (
+    DETECTION_MODES,
     PRESETS,
     SONG_STYLES,
     InvalidInputError,
     ProcessingError,
+    builtin_text,
+    describe_detection,
     process_audio,
 )
 
@@ -45,14 +48,29 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=EXIT_CODES,
         formatter_class=_HelpFormatter,
     )
-    parser.add_argument("input", metavar="INPUT", help="input audio, .wav or .mp3 (never modified)")
+    parser.add_argument(
+        "input", metavar="INPUT", nargs="?", help="input audio, .wav or .mp3 (never modified)"
+    )
     parser.add_argument(
         "--words",
-        required=True,
         metavar="FILE",
-        help="UTF-8 text file, one word or phrase per line; blank lines and # comments ignored",
+        help="optional UTF-8 word list, one word or phrase per line; # comments ignored",
     )
-    source = parser.add_mutually_exclusive_group(required=True)
+    parser.add_argument(
+        "--detect",
+        choices=DETECTION_MODES,
+        metavar="MODE",
+        help=(
+            "auto: built-in lexicon only; combined: built-in + --words; custom: --words only "
+            "(default: combined with --words, auto without)"
+        ),
+    )
+    parser.add_argument(
+        "--list-builtin",
+        action="store_true",
+        help="print the built-in lexicon (Spanish) as a word list and exit",
+    )
+    source = parser.add_mutually_exclusive_group()
     source.add_argument(
         "--mask",
         metavar="FILE",
@@ -80,7 +98,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-o",
         "--output",
-        required=True,
         metavar="FILE",
         help="output WAV path; replaced if it exists, must differ from INPUT",
     )
@@ -118,9 +135,24 @@ def _end_progress_line() -> None:
         print(file=sys.stderr)
 
 
+def _require_core_arguments(args: argparse.Namespace) -> None:
+    if args.input is None:
+        raise _UsageError(
+            "the following arguments are required: INPUT. Run 'bleeper --help' for usage"
+        )
+    if args.output is None:
+        raise _UsageError("the following arguments are required: -o/--output")
+    if not any((args.mask, args.preset, args.style)):
+        raise _UsageError("one of the arguments --mask --preset --style is required")
+
+
 def main(argv: list[str] | None = None) -> int:
     try:
         args = build_parser().parse_args(argv)
+        if args.list_builtin:
+            print(builtin_text(), end="")
+            return 0
+        _require_core_arguments(args)
     except _UsageError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -129,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
             args.input,
             args.words,
             args.output,
+            detection=args.detect,
             mask_path=args.mask,
             preset=args.preset,
             style=args.style,
@@ -152,6 +185,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Masked {count} span{'s' if count != 1 else ''}.")
     else:
         print("No forbidden words found; output is identical to the input.")
+    print(describe_detection(result))
     for note in result.notes:
         print(f"Note: {note}")
     print(f"Output: {result.output_path}")
