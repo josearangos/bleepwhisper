@@ -57,3 +57,16 @@ def test_load_words_non_utf8_raises(tmp_path: Path) -> None:
     path.write_bytes("Señor\n".encode("latin-1"))
     with pytest.raises(InvalidInputError, match="UTF-8"):
         load_words(path)
+
+
+def test_parse_words_source_tag() -> None:
+    assert parse_words("a", source="builtin")[0].source == "builtin"
+    assert parse_words("a")[0].source == "custom"
+
+
+def test_load_words_allow_empty(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.txt"
+    empty.write_text("# nothing\n", encoding="utf-8")
+    assert load_words(empty, allow_empty=True) == []
+    with pytest.raises(InvalidInputError, match="no forbidden words found"):
+        load_words(empty)

@@ -69,3 +69,20 @@ def test_style_fields_only_when_set() -> None:
     assert both["style"] == "dip" and both["requested_style"] == "vocal-dropout"
     entries = to_report([Span(0, 16000, ("a",))], 16000, style="reverse")
     assert all(e.style == "reverse" and e.requested_style is None for e in entries)
+
+
+def test_source_field_only_when_requested() -> None:
+    assert "source" not in ReportEntry("x", 1.0, 2.0).to_dict()
+    spans = [
+        Span(0, 10, ("a",), frozenset({"builtin"})),
+        Span(20, 30, ("b",), frozenset({"custom"})),
+        Span(40, 50, ("c",), frozenset({"builtin", "custom"})),
+    ]
+    assert [e.source for e in to_report(spans, 100, with_source=True)] == [
+        "builtin",
+        "custom",
+        "both",
+    ]
+    assert all(e.source is None for e in to_report(spans, 100))
+    entry = ReportEntry("x", 1.0, 2.0, "dip", None, "both")
+    assert list(entry.to_dict()) == ["word", "start", "end", "style", "source"]

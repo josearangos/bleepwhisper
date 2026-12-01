@@ -17,16 +17,22 @@ def build_spans(
             min(n_samples, round(m.end * sample_rate) + pad),
             index,
             m.text,
+            m.source,
         )
         for index, m in enumerate(matches)
     )
     spans: list[Span] = []
-    for start, end, _, text in raw:
+    for start, end, _, text, source in raw:
         if end <= start:
             continue
         if spans and start <= spans[-1].end:
             last = spans[-1]
-            spans[-1] = Span(last.start, max(last.end, end), (*last.words, text))
+            spans[-1] = Span(
+                last.start,
+                max(last.end, end),
+                (*last.words, text),
+                last.sources | {source},
+            )
         else:
-            spans.append(Span(start, end, (text,)))
+            spans.append(Span(start, end, (text,), frozenset({source})))
     return spans

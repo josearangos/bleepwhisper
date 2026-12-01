@@ -28,6 +28,7 @@ class Match:
     text: str
     start: float
     end: float
+    source: str = "custom"
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,7 @@ class Span:
     start: int
     end: int
     words: tuple[str, ...]
+    sources: frozenset[str] = frozenset({"custom"})
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,7 @@ class ReportEntry:
     end: float
     style: str | None = None
     requested_style: str | None = None
+    source: str | None = None
 
     def to_dict(self) -> dict[str, str | float]:
         data: dict[str, str | float] = {"word": self.word, "start": self.start, "end": self.end}
@@ -51,6 +54,8 @@ class ReportEntry:
             data["style"] = self.style
         if self.requested_style is not None:
             data["requested_style"] = self.requested_style
+        if self.source is not None:
+            data["source"] = self.source
         return data
 
 
@@ -61,3 +66,5 @@ class ProcessResult:
     report: list[ReportEntry]
     language: str
     notes: tuple[str, ...] = ()
+    detection: str = "custom"
+    lexicon_languages: tuple[str, ...] = ()

@@ -8,7 +8,7 @@ import pytest
 from bleeper.core import InvalidInputError
 from bleeper.ui import submit
 from bleeper.ui.jobs import JobStatus, JobStore
-from bleeper.ui.submit import create_job
+from bleeper.ui.submit import create_job, validate_submission
 
 
 def test_create_job_happy_path(
@@ -115,18 +115,42 @@ def test_too_long(monkeypatch: pytest.MonkeyPatch, store: JobStore, valid: dict[
     )
 
 
-def test_no_words(store: JobStore, valid: dict[str, Path]) -> None:
-    assert (
-        rejected(store, "", audio=valid["audio"], words=None)
-        == "Please upload a forbidden words file (.txt, one word or phrase per line)."
+def test_no_words_is_allowed_with_automatic(store: JobStore, valid: dict[str, Path]) -> None:
+    job = create_job(store, valid["audio"], None, "Auto", "Classic beep", None)
+    assert job.has_words is False
+    assert not (store.job_dir(job.id) / "words.txt").exists()
+
+
+def test_my_list_only_needs_words(store: JobStore, valid: dict[str, Path]) -> None:
+    message = rejected(
+        store, "needs a word list", audio=valid["audio"], words=None, detection="My list only"
     )
+    assert "--" not in message
+
+
+def test_built_in_only_rejects_words(store: JobStore, valid: dict[str, Path]) -> None:
+    message = rejected(
+        store,
+        "does not use your word list",
+        audio=valid["audio"],
+        words=valid["words"],
+        detection="Built-in only",
+    )
+    assert "--" not in message
 
 
 def test_words_only_blanks_and_comments(
     store: JobStore, valid: dict[str, Path], words_file: Callable[..., Path]
 ) -> None:
     words = words_file(["", "# a comment", "   "], name="list.txt")
-    message = rejected(store, "no forbidden words found", audio=valid["audio"], words=words)
+    assert validate_submission(valid["audio"], words, None, "Automatic") == 0
+    message = rejected(
+        store,
+        "no forbidden words found",
+        audio=valid["audio"],
+        words=words,
+        detection="My list only",
+    )
     assert "list.txt" in message
     assert str(words.parent) not in message
 

@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -231,3 +232,25 @@ def test_deleted_queued_job_never_runs(
     assert len(fake.calls) == 1
     assert store.get(b.id) is None
     assert not store.job_dir(b.id).exists()
+
+
+def test_combined_run_stores_detection_line(
+    store: JobStore,
+    make_worker: Callable,
+    fake_transcriber: type,
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    wait_for: Callable[..., None],
+) -> None:
+    words = [TranscribedWord(" mierda", 0.5, 0.8), TranscribedWord(" damn", 2.0, 2.5)]
+    worker = make_worker(fake_transcriber(words))
+    job = submit(store, worker, make_tone, words_file)
+    wait_for(lambda: store.get(job.id).status == JobStatus.DONE)  # type: ignore[union-attr]
+    done = store.get(job.id)
+    assert done is not None and done.output_file is not None and done.report_file is not None
+    assert done.detection == "combined"
+    assert done.detection_summary == (
+        "Detection: combined (built-in es + your list) · 1 built-in, 1 custom"
+    )
+    report = json.loads((store.data_dir / done.report_file).read_text())
+    assert [e["source"] for e in report] == ["builtin", "custom"]

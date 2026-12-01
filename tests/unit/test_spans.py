@@ -43,3 +43,11 @@ def test_non_touching_spans_stay_separate() -> None:
 def test_zero_length_spans_are_dropped() -> None:
     assert build_spans([Match("a", 6.0, 7.0)], SR, 5 * SR, padding_ms=0) == []
     assert build_spans([Match("a", 1.0, 1.0)], SR, 5 * SR, padding_ms=0) == []
+
+
+def test_merged_span_unions_sources() -> None:
+    matches = [Match("a", 1.0, 1.5, "builtin"), Match("b", 1.4, 1.9, "custom")]
+    spans = build_spans(matches, SR, 5 * SR, padding_ms=0)
+    assert len(spans) == 1 and spans[0].sources == frozenset({"builtin", "custom"})
+    single = build_spans([Match("a", 1.0, 1.5, "builtin")], SR, 5 * SR, padding_ms=0)
+    assert single[0].sources == frozenset({"builtin"})

@@ -30,13 +30,14 @@ def run_ui(
     fake: object,
     wait_for: Callable[..., None],
     audio: Path,
-    words: Path,
+    words: Path | None,
     language: str,
     preset: str,
     custom_mask: Path | None = None,
+    detection: str = "Automatic",
 ) -> Path:
     worker = make_worker(fake)
-    job = create_job(store, audio, words, language, preset, custom_mask)
+    job = create_job(store, audio, words, language, preset, custom_mask, detection)
     worker.submit(job.id)
     wait_for(lambda: store.get(job.id).status == JobStatus.DONE)  # type: ignore[union-attr]
     done = store.get(job.id)
@@ -135,3 +136,53 @@ def test_song_style_parity(
 
     assert ui_out.read_bytes() == cli_out.read_bytes()
     assert ui_out.with_suffix(".json").read_bytes() == cli_out.with_suffix(".json").read_bytes()
+
+
+MIERDA = [TranscribedWord(" mierda", 2.0, 2.5), TranscribedWord(" hola", 2.6, 3.0)]
+
+
+def assert_same_outputs(ui_out: Path, cli_out: Path) -> None:
+    assert ui_out.read_bytes() == cli_out.read_bytes()
+    assert ui_out.with_suffix(".json").read_bytes() == cli_out.with_suffix(".json").read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("label", "flags", "use_words"),
+    [
+        ("Automatic", [], False),
+        ("Automatic", [], True),
+        ("Built-in only", ["--detect", "auto"], False),
+        ("My list only", ["--detect", "custom"], True),
+    ],
+)
+def test_detection_mode_parity(
+    label: str,
+    flags: list[str],
+    use_words: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    store: JobStore,
+    make_worker: Callable,
+    fake_transcriber: type,
+    make_tone: Callable[..., Path],
+    words_file: Callable[..., Path],
+    wait_for: Callable[..., None],
+    tmp_path: Path,
+) -> None:
+    audio = make_tone("speech.wav", seconds=5.0)
+    words = words_file(["hola"]) if use_words else None
+    args = [str(audio), "--preset", "beep", *flags]
+    if words is not None:
+        args += ["--words", str(words)]
+    cli_out = run_cli(monkeypatch, fake_transcriber(MIERDA), args, tmp_path)
+    ui_out = run_ui(
+        store,
+        make_worker,
+        fake_transcriber(MIERDA),
+        wait_for,
+        audio,
+        words,
+        "Auto",
+        "Classic beep",
+        detection=label,
+    )
+    assert_same_outputs(ui_out, cli_out)

@@ -1,0 +1,592 @@
+# Bleeper built-in lexicon: Spanish (Latin America + common Spain).
+# DRAFT for review (feature 006). Same format as a custom word list: one word or phrase per line,
+# `#` lines are ignored. Matching ignores case, accents and punctuation and only counts whole
+# words, so plurals, feminine forms and spelling variants are listed explicitly.
+#
+# Inclusion rule (spec FR-016): strong profanity, sexual vulgarity, explicit sexual terms,
+# illegal-drug references and widely recognized slurs whose MOST COMMON everyday meaning is the
+# vulgar / sexual / drug one. Sex and drug references are included in every register, formal and
+# clinical too (e.g. "sexo", "pene", "narco"; decision 2026-11-30). Words with a frequent
+# innocent meaning are only included inside phrases (e.g. "concha de tu madre"), never alone.
+# Matching removes accents, so an entry must also be safe without them ("jíbaro" = "jibaro").
+# Words that were considered but are ambiguous or mild are kept commented out in the REVIEW
+# section at the end: remove the leading "# " to enable one.
+#
+# Sources: samples/groserias_colombianas.txt; en.wikipedia.org/wiki/Spanish_profanity;
+# LDNOOBW "es" list; Matador Network, Intriper, Babbel and press articles on regional profanity.
+
+# --- General: puta / hijo de puta -----------------------------------------------------------
+puta
+putas
+puto
+putos
+putita
+putitas
+putazo
+putazos
+putada
+putadas
+puta madre
+putamadre
+la puta madre
+la puta que te pario
+la puta que lo pario
+hijo de puta
+hijos de puta
+hija de puta
+hijas de puta
+hijoputa
+hijaputa
+hijo de perra
+hijos de perra
+hija de perra
+hijo de la gran puta
+
+# --- Colombia: hijueputa and variants (Whisper often splits or clips it) --------------------
+hijueputa
+hijueputas
+hijuepucha
+jueputa
+jueputas
+jueputazo
+hijueperra
+jueperra
+malparido
+malparida
+malparidos
+malparidas
+mal parido
+mal parida
+mal paridos
+mal paridas
+malparío
+malnacido
+malnacida
+malnacidos
+malnacidas
+gonorrea
+gonorreas
+gonorreita
+gonorrea hijueputa
+gonorra
+monorrea
+bonorrea
+pirobo
+piroba
+pirobos
+pirobas
+careverga
+careculo
+carechimba
+caremonda
+cara de verga
+cara de chimba
+cara de monda
+cara de culo
+culicagado
+culicagada
+culicagados
+culicagadas
+culicargado
+culicargada
+cacorro
+cacorros
+cachón
+cachones
+vergajo
+vergajos
+
+# --- Mierda / cagar ---------------------------------------------------------------------------
+mierda
+mierdas
+mierdero
+mierdita
+mierdoso
+mierdosa
+vete a la mierda
+comemierda
+comemierdas
+come mierda
+cagar
+cagada
+cagadas
+cagado
+cagaste
+la cagaste
+cagón
+cagona
+me cago en
+me cago en dios
+me cago en tu madre
+me cago en tu puta madre
+
+# --- Verga / pinga / pija and penis slang -----------------------------------------------------
+verga
+vergas
+vergazo
+vergazos
+vergón
+vergona
+vergueo
+verguiza
+vete a la verga
+me vale verga
+pinga
+pingas
+pingón
+picha
+pichas
+pichula
+pichulas
+poronga
+porongas
+choto
+chotos
+garcha
+mamaverga
+mamavergas
+chupaverga
+chupavergas
+chupapija
+chupapollas
+mamapinga
+mamabicho
+soplapollas
+
+# --- Mamagüevo / huevón family (Venezuela, Caribbean, Andes, Chile) --------------------------
+mamagüevo
+mamagüevos
+mamaguebo
+mamahuevo
+mamahuevos
+mamagüevazo
+huevón
+huevona
+huevones
+huevonas
+güevón
+güevona
+güevones
+güevonas
+güebón
+hueón
+hueona
+weón
+weona
+weones
+weonas
+aweonao
+aweonado
+aweonada
+ahuevonado
+ahuevonada
+ahueonao
+huevada
+huevadas
+weá
+weás
+
+# --- Coño / concha / chucha (only as insults or in phrases) -----------------------------------
+coño
+coños
+coñazo
+coño de tu madre
+coño e madre
+coñoetumadre
+concha de tu madre
+concha tu madre
+la concha de tu madre
+la concha de la lora
+conchatumadre
+conchatumare
+conchetumadre
+conchetumare
+conchesumadre
+conchasumadre
+ctm
+csm
+chucha
+chucha de tu madre
+chuchetumare
+chuchamadre
+
+# --- Chingar (Mexico) -----------------------------------------------------------------------
+chingar
+chingas
+chinga
+chingada
+chingadas
+chingado
+chingados
+chingadera
+chingaderas
+chingue
+chinguen
+chingón
+chingona
+chinga tu madre
+hijo de la chingada
+vete a la chingada
+pinche
+pinches
+pendejo
+pendeja
+pendejos
+pendejas
+pendejada
+pendejadas
+cabrón
+cabrona
+cabrones
+cabronas
+cabronazo
+culero
+culera
+culeros
+culeras
+ojete
+ojetes
+mamada
+mamadas
+puñeta
+puñetas
+puñetero
+puñetera
+
+# --- Argentina / Uruguay --------------------------------------------------------------------
+boludo
+boluda
+boludos
+boludas
+pelotudo
+pelotuda
+pelotudos
+pelotudas
+pelotudez
+orto
+trola
+trolo
+trolos
+garchar
+garché
+garchando
+
+# --- Chile / Peru / Ecuador / Bolivia -------------------------------------------------------
+culiao
+culiaos
+culiado
+culiada
+culiá
+cojudo
+cojuda
+cojudos
+cojudas
+cojudez
+maraco
+maracos
+chuchada
+
+# --- Sexual verbs and vulgarities -------------------------------------------------------------
+follar
+follando
+follada
+follador
+culear
+culeando
+culeado
+singar
+singando
+singao
+singado
+chimar
+hacerse la paja
+hacer una paja
+pajero
+pajera
+pajeros
+pajeras
+mamarla
+chúpamela
+mámamela
+cojones
+cojonudo
+joder
+jodido
+jodida
+jodidos
+jodidas
+jódete
+gilipollas
+gilipolla
+cerote
+cerotes
+
+# --- Explicit sexual terms ---------------------------------------------------------------------
+porno
+porn
+pornografía
+pornográfico
+pornográfica
+orgía
+orgías
+orgasmo
+orgasmos
+masturbar
+masturbarse
+masturbación
+masturbando
+eyacular
+eyaculación
+eyaculando
+sexo oral
+sexo anal
+echar un polvo
+echamos un polvo
+chichar
+chichando
+chichamos
+tirar rico
+bellaco
+bellaca
+bellacos
+bellacas
+bellaquera
+bellaqueo
+bellaquear
+calentura sexual
+tetas
+teta
+tetona
+tetonas
+tetotas
+culona
+culonas
+puticlub
+prostíbulo
+burdel
+
+# --- Formal and clinical sex terms (included by decision 2026-11-30) --------------------------
+sexo
+pene
+penes
+vagina
+vaginas
+semen
+erección
+erecciones
+condón
+condones
+pezón
+pezones
+prostituta
+prostitutas
+prostituto
+prostitutos
+prostitución
+
+# --- Illegal drugs ----------------------------------------------------------------------------
+cocaína
+cocaínas
+cocainómano
+cocainómana
+marihuana
+marihuanas
+mariguana
+marijuana
+marihuanero
+marihuanera
+marihuaneros
+mariguanero
+bareta
+baretas
+baretero
+baretera
+cripy
+cripi
+tusi
+tussi
+tusibí
+basuco
+bazuco
+basuquero
+basuquera
+bazuquero
+falopa
+falopero
+falopera
+faso
+fasos
+porrero
+porrera
+esnifar
+esnifando
+metanfetamina
+metanfetaminas
+fentanilo
+anfetamina
+anfetaminas
+ketamina
+popper
+poppers
+lsd
+mdma
+drogadicto
+drogadicta
+drogadictos
+drogadictas
+drogado
+drogada
+drogados
+drogadas
+drogarse
+droguero
+droguera
+narcotraficante
+narcotraficantes
+traqueto
+traquetos
+traqueta
+mula de droga
+narco
+narcos
+narcotráfico
+
+# --- Slurs (homophobic, sexist, xenophobic, ableist) -----------------------------------------
+marica
+maricas
+maricón
+maricones
+mariconazo
+mariconada
+marico
+maricos
+maricona
+joto
+jotos
+tortillera
+tortilleras
+bollera
+bolleras
+marimacha
+marimachas
+travelo
+sudaca
+sudacas
+veneco
+venecos
+mongólico
+mongólica
+
+# --- REVIEW: considered but NOT active (ambiguous innocent meaning, or mild) -------------------
+# Remove the leading "# " to enable an entry.
+# hp              # brand (HP); horsepower; "hijueputa" abbreviation
+# lpm             # "latidos por minuto"
+# mondá           # = "monda" without accent: "to peel" (mondar)
+# mondas          # "you peel"
+# huevá           # = "hueva" without accent: fish roe; MX laziness
+# cachondo        # ES: "funny"; MX: horny
+# cachonda
+# jíbaro          # PR: rural farmer, cultural identity ("música jíbara"); CO: drug dealer
+# jíbaros
+# chimba          # CO: also "great/awesome" (very common positive use)
+# chimbo          # CO: "fake / of bad quality"
+# concha          # shell; female first name
+# polla           # chick (bird); lottery in Chile
+# huevo           # egg
+# huevos          # eggs
+# paja            # straw
+# bicho           # bug / insect
+# cuca            # CO: cookie; cockroach
+# pico            # peak; "a bit"
+# pito            # whistle
+# pija            # ES: posh girl
+# cola            # tail; queue
+# culo            # ass: common, mild in ES/AR; strong in CL/PE
+# poto            # CL/PE buttocks, mild
+# pedo            # fart; MX "problem"
+# carajo          # mid-strength interjection
+# coger           # ES: "to take"
+# cachar          # CL: "to understand"
+# chota           # MX: police
+# chocho          # EC: lupine bean
+# chocha          # bird name in some regions
+# panocha         # MX: sweet bread
+# toto            # nickname
+# cuero           # leather
+# forro           # lining
+# raja            # slice / crack
+# cipote         # SV: kid
+# cabro           # CL/PE: kid; goat
+# perra           # female dog
+# perras
+# zorra           # vixen
+# zorras
+# ramera          # dated, mild
+# bastardo        # mild
+# desgraciado     # mild
+# desgraciada
+# mamón           # MX: arrogant; mild
+# mamona
+# mamar           # to breastfeed
+# conchudo        # PE/MX: shameless, mild
+# lambón          # CO: flatterer, mild
+# lambona
+# sapo            # frog; CO: snitch
+# sapos
+# gamín           # CO: street kid
+# gamina
+# gamines
+# gami
+# ñero            # CO: classist slang
+# ñera
+# zunga           # CO
+# garbimba        # CO
+# putería         # CO: also "awesome"
+# juepucha        # euphemism of hijueputa
+# pucha           # mild euphemism
+# hostia          # ES: host (religious); "wow"
+# hostias
+# capullo         # cocoon
+# nalgas          # buttocks, mild
+# pajúo           # VE: fool / liar
+# naco            # MX: classist, mild
+# retrasado       # delayed; ableist insult
+# subnormal       # ES ableist insult
+# imbécil         # mild insult
+# idiota          # mild insult
+# estúpido        # mild insult
+# estúpida
+
+# --- REVIEW: sex and drugs (innocent or neutral meaning is common) ---
+# polvo           # dust, powder
+# tirar           # to throw
+# venirse         # to come (over)
+# mojada          # wet
+# perreo          # reggaeton dance
+# arrecho         # VE: angry; CO/PE: horny
+# arrecha
+# prepago         # prepaid (phone)
+# nalgona         # mild
+# coca            # coca plant; Coca-Cola
+# perico          # parakeet; CO cocaine
+# pase            # pass; line of cocaine
+# merca           # merchandise
+# mota            # speck; MX marijuana
+# hierba          # grass, herb
+# yerba           # mate tea
+# porro           # CO music genre; ES joint
+# churro          # pastry
+# pepa            # seed; CO pill
+# pepas
+# éxtasis         # ecstasy (emotion)
+# ácido           # acid
+# heroína         # heroine
+# crack           # also English "crack"
+# cristal         # glass, crystal
+# piedra          # stone
+# pacheco         # MX stoned; surname
+# jalar           # to pull
+# trabado         # stuck
+# trabada
+# soplado         # blown
+# olla            # CO drug den; cooking pot

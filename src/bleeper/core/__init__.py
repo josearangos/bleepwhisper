@@ -2,6 +2,12 @@
 
 from bleeper.core.audio_io import AudioInfo, probe_audio
 from bleeper.core.errors import BleeperError, InvalidInputError, ProcessingError
+from bleeper.core.lexicon import (
+    DETECTION_MODES,
+    LEXICON_LANGUAGES,
+    builtin_text,
+    describe_detection,
+)
 from bleeper.core.models import (
     ProcessResult,
     ProgressCallback,
@@ -16,6 +22,8 @@ from bleeper.core.transcribe import Transcriber
 from bleeper.core.words import load_words
 
 __all__ = [
+    "DETECTION_MODES",
+    "LEXICON_LANGUAGES",
     "PRESETS",
     "SONG_STYLES",
     "AudioInfo",
@@ -28,6 +36,8 @@ __all__ = [
     "TranscribedWord",
     "Transcriber",
     "Transcription",
+    "builtin_text",
+    "describe_detection",
     "load_words",
     "preset_preview",
     "probe_audio",

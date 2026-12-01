@@ -31,7 +31,7 @@ The Whisper model (default `small`, ~500 MB) is downloaded once, on the first ru
 ## Usage
 
 ```bash
-bleeper INPUT --words FILE (--mask FILE | --preset {beep,tone,noise} | --style {vocal-dropout,reverse,dip})
+bleeper INPUT [--words FILE] [--detect {auto,combined,custom}] (--mask FILE | --preset {beep,tone,noise} | --style {vocal-dropout,reverse,dip})
         -o OUTPUT [--dip-db DB] [--model NAME] [--lang CODE] [--padding MS] [--report FILE]
 ```
 
@@ -48,7 +48,9 @@ Report: out/episode-clean.json
 | Option | Default | Description |
 |--------|---------|-------------|
 | `INPUT` | — | Input audio, `.wav` or `.mp3`. Never modified. |
-| `--words FILE` | — | Forbidden words file (see below). |
+| `--words FILE` | — | Optional forbidden words file (see below). |
+| `--detect MODE` | `combined` with `--words`, `auto` without | `auto`: built-in lexicon only; `combined`: built-in + your list; `custom`: your list only. |
+| `--list-builtin` | — | Print the built-in lexicon as a word list and exit (no `INPUT` needed). |
 | `--mask FILE` | — | Custom mask sound, looped or trimmed to each span. |
 | `--preset NAME` | — | Built-in mask: `beep` (1 kHz), `tone` (400 Hz), `noise` (white noise). |
 | `--style NAME` | — | Song-friendly mask: `vocal-dropout`, `reverse` or `dip` (see below). |
@@ -74,6 +76,23 @@ shut up
 
 Matching ignores case, accents and punctuation (`Señor` matches `senor,`), and only whole words
 count (`ass` never matches `class`). Phrases match consecutive words.
+
+### Automatic detection
+
+Without `--words`, Bleeper masks words from a built-in Spanish lexicon (`--detect auto`), whatever
+language you pass with `--lang`. With `--words` it adds your list on top (`combined`); `--detect
+custom` uses only your list, exactly like previous versions.
+
+- **Included**: strong profanity, sexual vulgarity, explicit sexual terms, illegal-drug references
+  and widely recognized slurs, including formal and clinical sex and drug terms (`sexo`, `pene`,
+  `narco`).
+- **Excluded**: words whose most common meaning is innocent (`concha`, `coca`, `monda`, ...). Some
+  are commented out in the `# REVIEW` section of `src/bleeper/core/lexicons/es.txt`; remove the
+  leading `# ` to enable one.
+- In `auto` and `combined` runs each report entry has a `"source"` field: `builtin`, `custom` or
+  `both`. `custom` runs keep the old report format.
+- Run `bleeper --list-builtin` to see the whole list; it can be used as a custom list.
+- Only Spanish is built in for now.
 
 ### Songs and radio edits
 
@@ -252,8 +271,9 @@ Bleeper UI running at http://127.0.0.1:7860
 | `--port PORT` | `7860` | Local port to listen on. |
 | `--data-dir DIR` | `$BLEEPER_UI_DATA` or `~/.bleeper/ui` | Where the jobs list and job files are kept. |
 
-- Upload an audio file (`.wav` or `.mp3`, up to 100 MB and 30 minutes), a words file, a language
-  and a mask (a preset you can preview, or your own sound), then press **Mask audio**.
+- Upload an audio file (`.wav` or `.mp3`, up to 100 MB and 30 minutes), an optional words file, a **Detection** choice (Automatic, Built-in only, My list only), a
+  language and a mask (a preset you can preview, or your own sound), then press **Mask audio**.
+- **Download built-in word list** saves the built-in lexicon as a word list.
 - Jobs run one at a time, oldest first. The table refreshes every 2 seconds; select a row to play
   the result and download the WAV and the JSON report. Finished jobs can be deleted.
 - The output is identical to the CLI's with the `small` model and 80 ms padding.
@@ -321,3 +341,4 @@ pytest -m whisper       # optional: real-model tests (need a cached model, macOS
 
 - Digits and spelled-out numbers are not equivalent: `5` does not match `five`.
 - Matching depends on Whisper's transcript; misheard words are not masked.
+- Words the recognizer writes with asterisks (`f***`) are not masked.

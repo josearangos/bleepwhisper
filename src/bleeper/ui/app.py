@@ -15,12 +15,13 @@ import numpy as np
 from bleeper.core import (
     PRESETS,
     InvalidInputError,
+    builtin_text,
     load_words,
     preset_preview,
     style_preview,
 )
 from bleeper.ui.jobs import Job, JobBusyError, JobStatus, JobStore
-from bleeper.ui.submit import LANGUAGES, MASKS, MAX_UPLOAD_MB, create_job
+from bleeper.ui.submit import DETECTIONS, LANGUAGES, MASKS, MAX_UPLOAD_MB, create_job
 from bleeper.ui.theme import WAVEFORM, color_status
 from bleeper.ui.worker import JobWorker
 
@@ -100,6 +101,8 @@ def render_details(store: JobStore, job_id: str | None) -> DetailsView:
         summary = f"{title} · {count} masked word{'' if count == 1 else 's'}"
         if job.notes:
             summary += "\n\n" + "\n".join(job.notes)
+        if job.detection_summary is not None:
+            summary += "\n\n" + job.detection_summary
         wav_path, json_path = str(wav.resolve()), str(report.resolve())
         return DetailsView(summary, wav_path, wav_path, json_path, True, signature)
     if job.status == JobStatus.FAILED:
@@ -141,21 +144,23 @@ def submit_handler(
     words: str | Path | None,
     preset: str,
     custom_mask: str | Path | None,
+    detection: str = "Automatic",
 ) -> tuple[Any, ...]:
     """Validate and queue a job; returns status, table and the three upload fields."""
     try:
-        job = create_job(store, audio, words, language, preset, custom_mask)
+        job = create_job(store, audio, words, language, preset, custom_mask, detection=detection)
     except InvalidInputError as exc:
         return (f"❌ {exc}", gr.skip(), gr.skip(), gr.skip(), gr.skip())
     worker.submit(job.id)
-    count = len(load_words(store.job_dir(job.id) / "words.txt"))
+    count = 0
+    if job.has_words:
+        count = len(load_words(store.job_dir(job.id) / "words.txt", allow_empty=True))
     for upload in (audio, words, custom_mask):
         if upload is not None:
             Path(upload).unlink(missing_ok=True)
-    status = (
-        f"✅ Job {job.id} queued: {job.filename} "
-        f"({count} forbidden word{'' if count == 1 else 's'}, mask: {job.mask})."
-    )
+    status = f"✅ Job {job.id} queued: {job.filename} (detection: {detection}, mask: {job.mask})."
+    if job.has_words:
+        status += f" {count} forbidden word{'' if count == 1 else 's'} from your list."
     return (status, render_table(store), None, None, None)
 
 
@@ -204,7 +209,14 @@ def build_app(store: JobStore, worker: JobWorker) -> gr.Blocks:
                     type="filepath",
                 )
                 language = gr.Dropdown(list(LANGUAGES), value="Auto", label="Language")
-                words = gr.File(label="Forbidden words", file_types=[".txt"], type="filepath")
+                words = gr.File(
+                    label="Forbidden words (optional)", file_types=[".txt"], type="filepath"
+                )
+                store.data_dir.mkdir(parents=True, exist_ok=True)
+                builtin_file = store.data_dir / "builtin-words.txt"
+                builtin_file.write_text(builtin_text(), encoding="utf-8")
+                gr.DownloadButton("Download built-in word list", value=str(builtin_file))
+                detection = gr.Radio(list(DETECTIONS), value="Automatic", label="Detection")
             with gr.Column():
                 preset = gr.Radio(list(MASKS), value="Classic beep", label="Mask")
                 previews = list(zip(MASKS, preview_values(), strict=True))
@@ -257,7 +269,7 @@ def build_app(store: JobStore, worker: JobWorker) -> gr.Blocks:
 
         submit.click(
             partial(submit_handler, store, worker),
-            inputs=[audio, language, words, preset, custom_mask],
+            inputs=[audio, language, words, preset, custom_mask, detection],
             outputs=[status, table, audio, words, custom_mask],
             concurrency_limit=None,
         )
